@@ -17,6 +17,8 @@ android.minapi = 21
 android.ndk_api = 24
 android.archs = arm64-v8a
 android.version_code = 1
-
+android.skip_update = True
+android.accept_sdk_license = True
+android.build_tools_version = 35.0.0
 [buildozer]
 log_level = 2
