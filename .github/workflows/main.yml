@@ -15,27 +15,25 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install dependencies
+      - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
+          sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk \
+            autoconf libtool pkg-config zlib1g-dev libncurses5-dev \
+            libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
           pip install --upgrade buildozer cython==0.29.37 virtualenv
 
-      - name: Install Android build-tools
+      - name: Configure Android SDK from runner
         run: |
-          mkdir -p $HOME/.buildozer/android/platform/android-sdk
-          cd $HOME/.buildozer/android/platform/android-sdk
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline.zip
-          unzip -q cmdline.zip -d cmdline-tools
-          mkdir -p cmdline-tools/latest
-          mv cmdline-tools/cmdline-tools/* cmdline-tools/latest/ 2>/dev/null || true
-          export ANDROID_HOME=$HOME/.buildozer/android/platform/android-sdk
-          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          yes | sdkmanager "build-tools;35.0.0" "platform-tools" >/dev/null 2>&1 || true
-          mkdir -p $ANDROID_HOME/tools/bin
-          cp $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager $ANDROID_HOME/tools/bin/ 2>/dev/null || true
-          cp -r $ANDROID_HOME/build-tools/35.0.0 $ANDROID_HOME/build-tools/38.0.0rc1 2>/dev/null || true
+          # O runner já tem o Android SDK pré-instalado em /usr/local/lib/android/sdk
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          echo "PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH" >> $GITHUB_ENV
+          # Mostra o que está disponível
+          ls $ANDROID_HOME/build-tools/
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list | head -20
 
       - name: Build APK
         run: buildozer android debug
